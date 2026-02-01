@@ -21,45 +21,79 @@ npm run build
 
 ## Quick Start
 
-### 1. Set up OAuth Credentials
+There are two ways to authenticate:
 
-First, create a Facebook App with Instagram access:
+### Option A: Direct Token (Recommended for your own account)
+
+The simplest approach — generate a token directly from Meta's developer console:
+
+1. Go to [Facebook Developers](https://developers.facebook.com/apps/) and create/open your app
+2. Add the **Instagram** product to your app
+3. Go to **Instagram > API setup with Instagram login**
+4. Under **Generate access tokens**, click **Add account**
+5. Authorize your Instagram account
+6. Click **Generate token** and copy it
+
+Then save the token:
+
+```bash
+mkdir -p ~/.clawdbot/credentials
+
+cat > ~/.clawdbot/credentials/instagram.json << 'EOF'
+{
+  "access_token": "YOUR_TOKEN_HERE",
+  "user_id": "YOUR_INSTAGRAM_USER_ID",
+  "username": "your_username",
+  "token_type": "bearer"
+}
+EOF
+```
+
+Verify it works:
+
+```bash
+instagram auth status
+instagram account info
+```
+
+> **Note**: Tokens generated this way last ~60 days. Set a reminder to refresh.
+
+---
+
+### Option B: OAuth Flow (For multi-user apps)
+
+For apps where multiple users will connect their accounts:
+
+#### 1. Set up OAuth Credentials
 
 1. Go to [Facebook Developers](https://developers.facebook.com/apps/)
 2. Create a new app and add the Instagram product
-3. Configure the redirect URI: `http://localhost:4001/callback`
-4. Get your Instagram App ID and App Secret
+3. Go to **Instagram > API setup with Instagram login > Set up Instagram business login**
+4. Add your redirect URI (must be HTTPS): `https://yourdomain.com/callback`
+5. Get your Instagram App ID and App Secret
 
-### 2. Configure Environment
+#### 2. Configure Environment
 
 ```bash
 export INSTAGRAM_CLIENT_ID="your_app_id"
 export INSTAGRAM_CLIENT_SECRET="your_app_secret"
 ```
 
-Or add to `~/.clawdbot/clawdbot.json`:
+Or create `.env` in the CLI directory:
 
-```json
-{
-  "skills": {
-    "entries": {
-      "instagram": {
-        "enabled": true,
-        "env": {
-          "INSTAGRAM_CLIENT_ID": "your_app_id",
-          "INSTAGRAM_CLIENT_SECRET": "your_app_secret"
-        }
-      }
-    }
-  }
-}
+```bash
+INSTAGRAM_CLIENT_ID=your_app_id
+INSTAGRAM_CLIENT_SECRET=your_app_secret
+INSTAGRAM_OAUTH_PORT=4001
 ```
 
-### 3. Login
+#### 3. Login
 
 ```bash
 instagram auth login
 ```
+
+> **Note**: OAuth requires HTTPS redirect URIs. For local development, use [ngrok](https://ngrok.com) or similar to get an HTTPS URL.
 
 ## Commands
 
